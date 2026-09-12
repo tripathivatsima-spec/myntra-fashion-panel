@@ -1,0 +1,115 @@
+# config/platforms/amazon.yaml
+# Amazon India connector configuration.
+
+platform: "amazon"
+country: "IN"
+
+# ---------------------------------------------------------------------------
+# Base URLs
+# ---------------------------------------------------------------------------
+
+base_url: "https://www.amazon.in"
+search_url: "https://www.amazon.in/s?k={query}&sort={sort_order}&page={page}"
+product_url: "https://www.amazon.in/dp/{asin}"
+
+product_id_type: "parent_asin"
+# Parent ASIN is the stable identifier for a product family (aggregates variants).
+# It appears in the /dp/{asin} URL for the parent listing.
+# Child ASINs (variant-level) are metadata only.
+
+# ---------------------------------------------------------------------------
+# PA API configuration
+# ---------------------------------------------------------------------------
+
+pa_api:
+  endpoint: "webservices.amazon.in"
+  region: "eu-west-1"          # PA API region for Amazon India
+  marketplace: "www.amazon.in"
+  # Credentials loaded from environment variables (never hardcoded):
+  #   AMAZON_PA_API_ACCESS_KEY
+  #   AMAZON_PA_API_SECRET_KEY
+  #   AMAZON_PA_API_PARTNER_TAG
+
+  # Resources to request (PA API field groups)
+  item_resources:
+    - "ItemInfo.Title"
+    - "ItemInfo.ByLineInfo"           # Brand
+    - "ItemInfo.Features"
+    - "ItemInfo.ProductInfo"          # Dimensions, weight, etc.
+    - "ItemInfo.TechnicalInfo"
+    - "Offers.Listings.Price"
+    - "Offers.Listings.SavingBasis"
+    - "Offers.Listings.Promotions"
+    - "Offers.Listings.Availability"
+    - "Offers.Listings.DeliveryInfo"
+    - "Offers.Listings.IsBuyBoxWinner"
+    - "Offers.Listings.MerchantInfo"
+    - "Offers.Summaries.OfferCount"
+    - "CustomerReviews.Count"
+    - "CustomerReviews.StarRating"
+    - "Images.Primary.Large"
+    - "Images.Variants"
+    - "BrowseNodeInfo.BrowseNodes"
+    - "ParentASIN"
+
+  search_resources:
+    - "ItemInfo.Title"
+    - "Offers.Listings.Price"
+    - "CustomerReviews.StarRating"
+    - "ItemInfo.ByLineInfo"
+
+# ---------------------------------------------------------------------------
+# Browser-based ranking capture
+# (used ONLY for capturing organic search rank — not for product data)
+# ---------------------------------------------------------------------------
+
+browser_search:
+  user_agent: "FashionEcomResearchBot/1.0 (+mailto:vatsima@socioven.com; academic research; conservative rate limits)"
+  accept_language: "en-IN,en;q=0.9"
+  # CRITICAL: must be logged out, no cookies, no session
+  clear_session_before_search: true
+
+  selectors:
+    product_list: "div[data-component-type='s-search-result']"
+    product_asin: "div[data-asin]"                  # data-asin attribute
+    product_name: "span.a-size-base-plus"
+    sponsored_badge: "span.puis-sponsored-label-text"
+    best_seller_badge: "span.a-badge-label"          # '#1 Best Seller'
+    price: "span.a-price-whole"
+
+# ---------------------------------------------------------------------------
+# HTML selectors — product detail page
+# (fallback only; PA API is preferred for all product data)
+# ---------------------------------------------------------------------------
+
+selectors:
+  product:
+    product_name: "span#productTitle"
+    brand: "a#bylineInfo"
+    discounted_price: "span.a-price-whole"
+    original_price: "span.a-text-price span.a-offscreen"
+    average_rating: "span.a-icon-alt"
+    rating_count: "span#acrCustomerReviewText"
+    stock_status: "div#availability span"
+    fulfilment_badge: "div#fulfillerInfo"             # 'Fulfilled by Amazon'
+    seller_name: "div#merchant-info a"
+    delivery_info: "div#deliveryBlockMessage"
+    return_policy: "div#productSupportAndReturnPolicy"
+
+# ---------------------------------------------------------------------------
+# Field notes
+# ---------------------------------------------------------------------------
+
+field_notes:
+  parent_asin: >
+    PA API returns ParentASIN in the item response.
+    For the browser fallback, extract from canonical URL /dp/{asin}.
+    Validate that the ASIN in the URL is the parent, not a variant ASIN —
+    variant ASINs redirect to the parent page but the URL may still show
+    the variant ASIN. Always use the ParentASIN field from PA API.
+  fulfilment_method: >
+    PA API: Offers.Listings.MerchantInfo.Id = 'ATVPDKIKX0DER' → platform_fulfilled (Amazon).
+    Otherwise → seller_fulfilled.
+    Browser: 'Sold by Amazon' or 'Fulfilled by Amazon' text.
+  seller_count: >
+    PA API: Offers.Summaries.OfferCount (new condition).

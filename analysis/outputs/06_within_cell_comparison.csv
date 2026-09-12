@@ -1,0 +1,9 @@
+price_tier,category,platform_median_rank,thirdparty_median_rank,rank_advantage,n_platform,n_third,p_value,significant
+BUDGET,ETHNIC_DRESSES,40.0,46.0,6.0,32,155,0.0774,False
+BUDGET,SHIRTS,46.0,65.5,19.5,25,70,0.1118,False
+BUDGET,TROUSERS,46.0,44.0,-2.0,40,185,0.5326,False
+BUDGET,TSHIRTS,89.5,47.0,-42.5,18,92,0.9474,False
+MID_RANGE,ETHNIC_DRESSES,44.5,48.5,4.0,68,256,0.3329,False
+MID_RANGE,SHIRTS,83.0,81.0,-2.0,23,234,0.3528,False
+MID_RANGE,TROUSERS,104.0,86.5,-17.5,7,280,0.9271,False
+PREMIUM,ETHNIC_DRESSES,96.5,88.0,-8.5,20,48,0.7664,False

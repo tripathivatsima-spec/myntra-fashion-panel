@@ -1,0 +1,7 @@
+tier,tier_label,median_rank,rank_lift_vs_marketplace,p_value,significant
+MYNTRA_PRIVATE_LABEL,Myntra Private Label,46.0,35.0,0.1092,False
+MYNTRA_AFFILIATED,Myntra Affiliated,85.5,-4.5,0.6417,False
+GLOBAL_FAST_FASHION,Global Fast Fashion,82.0,-1.0,0.67,False
+INDIAN_LEGACY,Indian Legacy Brand,86.0,-5.0,0.9413,False
+SPORTSWEAR_GLOBAL,Global Sportswear,45.0,36.0,0.1509,False
+D2C_INDIE,D2C / Indie,45.0,36.0,0.0939,False

@@ -1,0 +1,50 @@
+Model,Variable,Coef,Std Err,t / z,p-value,Sig,95% CI Lo,95% CI Hi
+E1_Rank,Intercept,55.8037,4.53,12.319,0.0,***,46.925,64.6824
+E1_Rank,"C(tier5_cat, Treatment(reference='T3'))[T.T1]",18.8693,4.1373,4.561,0.0,***,10.7603,26.9782
+E1_Rank,"C(tier5_cat, Treatment(reference='T3'))[T.T2]",11.0839,3.3951,3.265,0.0011,**,4.4295,17.7382
+E1_Rank,"C(tier5_cat, Treatment(reference='T3'))[T.T5]",14.2543,2.7995,5.092,0.0,***,8.7673,19.7413
+E1_Rank,C(category)[T.SHIRTS],7.9172,2.7411,2.888,0.0039,**,2.5448,13.2896
+E1_Rank,C(category)[T.TROUSERS],11.4271,2.5407,4.498,0.0,***,6.4474,16.4068
+E1_Rank,C(category)[T.TSHIRTS],11.4337,3.0892,3.701,0.0002,***,5.3789,17.4884
+E1_Rank,C(gender_segment)[T.MEN],20.0352,2.5965,7.716,0.0,***,14.9461,25.1243
+E1_Rank,C(gender_segment)[T.WOMEN],22.4441,2.5453,8.818,0.0,***,17.4554,27.4328
+E1_Rank,average_rating,4.0217,0.9546,4.213,0.0,***,2.1506,5.8927
+E1_Rank,log_rating_count,-8.2547,0.5156,-16.009,0.0,***,-9.2654,-7.2441
+E1_Rank,discount_percentage,-0.0047,0.0455,-0.103,0.9176,,-0.0939,0.0845
+E1_Rank,listing_age_days,0.016,0.0026,6.276,0.0,***,0.011,0.021
+E2_Discount,Intercept,48.8908,1.9105,25.59,0.0,***,45.1462,52.6354
+E2_Discount,"C(tier5_cat, Treatment(reference='T3'))[T.T1]",24.385,1.6365,14.9,0.0,***,21.1775,27.5926
+E2_Discount,"C(tier5_cat, Treatment(reference='T3'))[T.T2]",21.5909,1.5533,13.9,0.0,***,18.5466,24.6353
+E2_Discount,"C(tier5_cat, Treatment(reference='T3'))[T.T5]",15.0401,1.4666,10.255,0.0,***,12.1656,17.9146
+E2_Discount,C(price_tier)[T.MID_RANGE],-15.1356,0.9941,-15.226,0.0,***,-17.0839,-13.1872
+E2_Discount,C(price_tier)[T.PREMIUM],-29.4728,1.643,-17.939,0.0,***,-32.693,-26.2526
+E2_Discount,C(category)[T.SHIRTS],-11.4131,1.3311,-8.574,0.0,***,-14.0219,-8.8042
+E2_Discount,C(category)[T.TROUSERS],-13.7367,1.1682,-11.759,0.0,***,-16.0263,-11.4471
+E2_Discount,C(category)[T.TSHIRTS],-12.1327,1.5191,-7.987,0.0,***,-15.1102,-9.1553
+E2_Discount,C(gender_segment)[T.MEN],4.0928,1.312,3.119,0.0018,**,1.5213,6.6644
+E2_Discount,C(gender_segment)[T.WOMEN],6.3802,1.1745,5.432,0.0,***,4.0782,8.6822
+E2_Discount,listing_age_days,0.002,0.001,1.999,0.0457,*,0.0,0.004
+E3_RatingCount,Intercept,13.7724,0.6298,21.867,0.0,***,12.5379,15.0068
+E3_RatingCount,"C(tier5_cat, Treatment(reference='T3'))[T.T1]",0.1831,0.2037,0.899,0.3689,,-0.2162,0.5824
+E3_RatingCount,"C(tier5_cat, Treatment(reference='T3'))[T.T2]",-0.6464,0.1557,-4.151,0.0,***,-0.9516,-0.3412
+E3_RatingCount,"C(tier5_cat, Treatment(reference='T3'))[T.T5]",-0.483,0.1332,-3.626,0.0003,***,-0.744,-0.2219
+E3_RatingCount,C(category)[T.SHIRTS],-0.1214,0.1303,-0.932,0.3514,,-0.3767,0.1339
+E3_RatingCount,C(category)[T.TROUSERS],0.3291,0.1146,2.873,0.0041,**,0.1046,0.5537
+E3_RatingCount,C(category)[T.TSHIRTS],-0.1067,0.1468,-0.727,0.4673,,-0.3943,0.1809
+E3_RatingCount,C(gender_segment)[T.MEN],2.8489,0.1197,23.792,0.0,***,2.6142,3.0836
+E3_RatingCount,C(gender_segment)[T.WOMEN],2.7,0.112,24.1,0.0,***,2.4804,2.9195
+E3_RatingCount,listing_age_days,0.0027,0.0001,19.688,0.0,***,0.0024,0.003
+E3_RatingCount,log_sale_price,-1.5821,0.0828,-19.118,0.0,***,-1.7443,-1.4199
+E4_Top50Logit,Intercept,0.5149,0.2445,2.106,0.0352,*,0.0358,0.994
+E4_Top50Logit,"C(tier5_cat, Treatment(reference='T3'))[T.T1]",-1.0057,0.2273,-4.425,0.0,***,-1.4511,-0.5603
+E4_Top50Logit,"C(tier5_cat, Treatment(reference='T3'))[T.T2]",-0.6036,0.1849,-3.264,0.0011,**,-0.9661,-0.2412
+E4_Top50Logit,"C(tier5_cat, Treatment(reference='T3'))[T.T5]",-0.7602,0.1531,-4.964,0.0,***,-1.0604,-0.46
+E4_Top50Logit,C(category)[T.SHIRTS],-0.4792,0.1541,-3.11,0.0019,**,-0.7811,-0.1772
+E4_Top50Logit,C(category)[T.TROUSERS],-0.6166,0.1398,-4.411,0.0,***,-0.8906,-0.3427
+E4_Top50Logit,C(category)[T.TSHIRTS],-0.6359,0.1709,-3.72,0.0002,***,-0.9708,-0.3009
+E4_Top50Logit,C(gender_segment)[T.MEN],-1.174,0.1512,-7.765,0.0,***,-1.4703,-0.8777
+E4_Top50Logit,C(gender_segment)[T.WOMEN],-1.2917,0.1501,-8.607,0.0,***,-1.5858,-0.9975
+E4_Top50Logit,average_rating,-0.1975,0.0549,-3.594,0.0003,***,-0.3051,-0.0898
+E4_Top50Logit,log_rating_count,0.4465,0.0336,13.282,0.0,***,0.3806,0.5124
+E4_Top50Logit,discount_percentage,-0.0008,0.0025,-0.306,0.7594,,-0.0056,0.0041
+E4_Top50Logit,listing_age_days,-0.0008,0.0001,-5.65,0.0,***,-0.0011,-0.0005

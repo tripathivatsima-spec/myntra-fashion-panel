@@ -1,0 +1,81 @@
+# config/platforms/myntra.yaml
+# Myntra-specific connector configuration.
+
+platform: "myntra"
+
+# ---------------------------------------------------------------------------
+# Base URLs
+# ---------------------------------------------------------------------------
+
+base_url: "https://www.myntra.com"
+search_url: "https://www.myntra.com/{category}?rawQuery={query}&sort={sort_order}&p={page}"
+product_url: "https://www.myntra.com/{style_id}"
+
+# Product ID type and location
+product_id_type: "style_id"
+# Style ID is the integer in the product URL path, e.g.:
+# https://www.myntra.com/tshirts/levis/levis.../12345678/buy → Style ID = 12345678
+
+# ---------------------------------------------------------------------------
+# Request headers
+# ---------------------------------------------------------------------------
+
+user_agent: "FashionEcomResearchBot/1.0 (+mailto:vatsima@socioven.com; academic research; conservative rate limits)"
+accept_language: "en-IN,en;q=0.9"
+accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+
+# ---------------------------------------------------------------------------
+# HTML selectors (CSS selectors for key elements)
+# These are the initial selectors — update in parser.py when Myntra changes markup.
+# Archive raw HTML so old selectors can be tested against historical snapshots.
+# ---------------------------------------------------------------------------
+
+selectors:
+  # Search results page
+  search:
+    product_list: "ul.results-base li.product-base"
+    product_link: "a.product-base"                    # href contains Style ID
+    product_name: "h3.product-brand"
+    product_price: "span.product-discountedPrice"
+    product_original_price: "span.product-strike"
+    sponsored_badge: "span.product-injectedAd"        # 'AD' badge
+    bestseller_badge: null                            # Not shown in search results
+
+  # Product detail page
+  product:
+    product_name: "h1.pdp-name"
+    brand: "h1.pdp-name span"
+    discounted_price: "span.pdp-price strong"
+    original_price: "span.pdp-mrp s"
+    discount_percent: "span.pdp-discount"
+    average_rating: "div.index-overallRating span"
+    rating_count: "div.index-ratingsCount"
+    review_count: "a.ugc-count"
+    stock_status: "div.size-buttons-buttonContainer"  # Parse for 'Sold Out' text
+    available_sizes: "div.size-buttons-buttonContainer button"
+    available_colours: "div.pdp-sizeGuide-section"    # Colour swatch container
+    delivery_info: "div.pdp-servicability-mainMessage"
+    return_policy: "div.return-revamp-container"
+    fulfilment_badge: "span.pdp-tags-list"            # 'Myntra Assured'
+    image_count: "div.image-grid-imageContainer img"
+    fabric: null   # Found in product details table — parse as key-value
+    product_details_table: "div.pdp-productDescriptorContainer"
+
+# ---------------------------------------------------------------------------
+# Myntra-specific field extraction notes
+# ---------------------------------------------------------------------------
+
+field_notes:
+  style_id: >
+    Extract from product URL: the integer segment before '/buy' or at end of path.
+    Example: /tshirts/levis/levis.../12345678/buy → 12345678
+  fulfilment_method: >
+    'Myntra Assured' badge in product tags = platform_fulfilled.
+    No badge = seller_fulfilled.
+  seller: >
+    Myntra does not display third-party seller names on most listings.
+    Set buy_box_seller to 'Myntra' for platform_fulfilled items.
+    Set to null for seller_fulfilled if name not available.
+  sizes: >
+    Buttons that are greyed out / disabled = out of stock for that size.
+    Available sizes = all buttons. Out-of-stock sizes = disabled buttons.

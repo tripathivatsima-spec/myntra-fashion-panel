@@ -1,0 +1,24 @@
+# config/schema_version.yaml
+# ---------------------------
+# Version tags stamped on every row written to monthly_snapshots and scraping_logs.
+# Increment scraper_version when collection logic changes.
+# Increment parser_version when HTML parsing logic changes.
+# Both must be incremented together if both change in the same release.
+#
+# Versioning convention: MAJOR.MINOR.PATCH
+#   MAJOR — breaking schema change (new required fields, type changes)
+#   MINOR — new optional fields or new platform connector added
+#   PATCH — bug fixes, parsing improvements, no schema change
+#
+# IMPORTANT: After any version bump, update CHANGELOG.md with a one-line description.
+# Git tag the release with the same version string.
+
+scraper_version: "0.1.0"
+parser_version: "0.3.0"
+
+# Changelog (most recent first)
+# 0.3.0 — 2026-09-13 — Added pla_slot field from productMetaData.plaSlot; clarified sponsored_flag logic.
+# 0.2.0 — 2026-06-17 — Switched product page parsing from CSS selectors to window.__myx pdpData JSON.
+#                        NOTE: schema_version.yaml was not updated at the time; 0.2.0 rows in DB
+#                        were stamped "0.1.0" in monthly_snapshots.parser_version (Waves 1–3).
+# 0.1.0 — 2026-06-17 — Initial version. Myntra pilot. Core schema established.

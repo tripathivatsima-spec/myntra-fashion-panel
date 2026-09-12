@@ -1,0 +1,100 @@
+# config/rate_limits.yaml
+# ------------------------
+# Per-domain rate limiting parameters.
+# All values are conservative by design — this is a research pipeline,
+# not a high-throughput scraper.
+#
+# Token bucket model:
+#   - Each domain has a bucket of `capacity` tokens.
+#   - Tokens refill at `refill_rate` per second.
+#   - Each request costs 1 token.
+#   - If bucket is empty, the caller waits until a token is available.
+#
+# Additionally, a hard minimum delay is enforced between consecutive
+# requests to the same domain, regardless of bucket state.
+#
+# Never override these values in connector code.
+# If a platform responds with 429 / 503 repeatedly, increase delays here
+# and document the change with a date comment.
+
+platforms:
+
+  myntra:
+    # Token bucket
+    bucket_capacity: 3          # Maximum burst: 3 requests
+    refill_rate: 0.1            # Tokens per second → 1 request per 10s sustained
+    # Hard floor
+    min_delay_seconds: 10.0     # Minimum gap between any two requests
+    jitter_factor: 0.20         # ±20% random jitter applied to min_delay
+    # Retry / backoff
+    max_retries: 5
+    backoff_base: 2.0           # Exponential base (delay × 2^attempt)
+    backoff_max_seconds: 300    # Cap at 5 minutes
+    backoff_jitter: true
+    # Timeout
+    page_load_timeout_seconds: 30
+    # Status codes that trigger retry (vs. abort)
+    retry_on_status: [429, 500, 502, 503, 504]
+    abort_on_status: [403, 404, 410]  # 404/410 = delisting signal
+
+  amazon:
+    # Browser-based search ranking capture (more conservative than Myntra)
+    bucket_capacity: 2
+    refill_rate: 0.067          # 1 request per 15s sustained
+    min_delay_seconds: 15.0
+    jitter_factor: 0.25         # ±25%
+    max_retries: 5
+    backoff_base: 2.0
+    backoff_max_seconds: 600    # Cap at 10 minutes (Amazon is stricter)
+    backoff_jitter: true
+    page_load_timeout_seconds: 45
+    retry_on_status: [429, 500, 502, 503, 504]
+    abort_on_status: [403, 404, 410]
+    # PA API has its own rate limiting (1 req/s enforced by SDK)
+    pa_api_requests_per_second: 1
+
+  flipkart:
+    bucket_capacity: 3
+    refill_rate: 0.1
+    min_delay_seconds: 10.0
+    jitter_factor: 0.20
+    max_retries: 5
+    backoff_base: 2.0
+    backoff_max_seconds: 300
+    backoff_jitter: true
+    page_load_timeout_seconds: 30
+    retry_on_status: [429, 500, 502, 503, 504]
+    abort_on_status: [403, 404, 410]
+
+
+# ---------------------------------------------------------------------------
+# Global circuit breaker
+# ---------------------------------------------------------------------------
+# If the error rate for a platform exceeds this threshold within a single run,
+# the connector pauses for circuit_break_pause_minutes before resuming.
+# If errors continue after resume, the run is marked 'partial' and logged.
+
+circuit_breaker:
+  error_rate_threshold: 0.25    # Pause if >25% of requests fail
+  window_requests: 20           # Evaluate over last 20 requests
+  pause_minutes: 30             # Wait 30 minutes before resuming
+  max_pauses_per_run: 2         # Abort run after 2 circuit breaks
+
+
+# ---------------------------------------------------------------------------
+# Session / browser behaviour
+# ---------------------------------------------------------------------------
+
+browser:
+  # Clear all cookies and storage between platforms (not between products)
+  clear_cookies_between_platforms: true
+  # Clear cookies between search sessions for the same platform
+  clear_cookies_between_searches: true
+  # Viewport (standard desktop resolution)
+  viewport_width: 1366
+  viewport_height: 768
+  # Locale / timezone — standardised across all runs
+  locale: "en-IN"
+  timezone: "Asia/Kolkata"
+  # Headless mode (set to false for debugging)
+  headless: true

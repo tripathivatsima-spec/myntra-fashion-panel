@@ -1,0 +1,81 @@
+# config/platforms/flipkart.yaml
+# Flipkart connector configuration.
+
+platform: "flipkart"
+
+# ---------------------------------------------------------------------------
+# Base URLs
+# ---------------------------------------------------------------------------
+
+base_url: "https://www.flipkart.com"
+search_url: "https://www.flipkart.com/search?q={query}&sort={sort_order}&page={page}"
+product_url: "https://www.flipkart.com/{slug}/p/{product_id}"
+
+product_id_type: "product_id"
+# Flipkart Product ID appears in URLs as: /p/{product_id}
+# Example: /tshirts/levis/.../p/itm12345abcde → Product ID = itm12345abcde
+# This is the parent-level identifier (aggregates size/colour variants).
+# Validate stability across two consecutive runs before relying on it.
+
+# ---------------------------------------------------------------------------
+# Request headers
+# ---------------------------------------------------------------------------
+
+user_agent: "FashionEcomResearchBot/1.0 (+mailto:vatsima@socioven.com; academic research; conservative rate limits)"
+accept_language: "en-IN,en;q=0.9"
+accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+
+# ---------------------------------------------------------------------------
+# HTML selectors
+# ---------------------------------------------------------------------------
+
+selectors:
+  # Search results page
+  search:
+    product_list: "div._1AtVbE"                      # Product card container
+    product_link: "a._1fQZEK, a.s1Q9rs"             # Product page link
+    product_name: "div._4rR01T, a.s1Q9rs"
+    discounted_price: "div._30jeq3._1_WHN1"
+    original_price: "div._3I9_wc._2p6lqe"
+    discount_percent: "div._3Ay6Sb._31Dcoz span"
+    sponsored_badge: "div._2A_-ss"                   # 'Promoted' label
+    bestseller_badge: null                            # Not displayed in search
+
+  # Product detail page
+  product:
+    product_name: "span.B_NuCI"
+    brand: "span.G6XhRU"
+    discounted_price: "div._30jeq3._16Jk6d"
+    original_price: "div._3I9_wc._2p6lqe"
+    discount_percent: "div._3Ay6Sb._31Dcoz span"
+    average_rating: "div._3LWZlK"
+    rating_count: "span._2_R_DZ span"
+    review_count: "span._2_R_DZ span"                # Same element, different text
+    stock_status: "div._1dVbu9"                       # 'Currently out of stock'
+    sizes_container: "ul._1WfGMS li"
+    colours_container: "ul.K8dHxS li"
+    delivery_info: "div._3XINqE"
+    return_policy: "div._3e_vbw"
+    fulfilment_badge: "div._1BwtEg"                  # 'Flipkart Assured'
+    seller_name: "div._3pgpnd a"
+    image_count: "div._2amPTt img"
+
+# ---------------------------------------------------------------------------
+# Field notes
+# ---------------------------------------------------------------------------
+
+field_notes:
+  product_id: >
+    Extract from URL path: the segment following '/p/'.
+    Example: /tshirts/levis/levis-slim-fit-jeans/p/itmabcdef12345 → itmabcdef12345
+    If the product redirects to a different URL, follow the redirect and extract
+    the final Product ID. Always use the canonical URL.
+  fulfilment_method: >
+    'Flipkart Assured' badge = platform_fulfilled.
+    No badge = seller_fulfilled.
+  sizes: >
+    Size buttons that are disabled or have a strikethrough = out of stock.
+    Parse both classes to distinguish available vs. OOS sizes.
+  seller_count: >
+    Flipkart typically shows one seller per listing. seller_count = 1 unless
+    'X other sellers' link is present — parse that count if available.

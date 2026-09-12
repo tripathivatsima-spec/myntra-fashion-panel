@@ -1,0 +1,179 @@
+# config/categories.yaml
+# -----------------------
+# Canonical category and gender segment definitions for the research panel.
+# Search queries are specified per platform × category × gender.
+#
+# Design notes:
+# - Queries are fixed across time. Do not change them mid-study without
+#   creating a new query version and documenting the break in the data.
+# - Multiple queries per cell are allowed. Each produces an independent
+#   search results page capture. All are run every discovery cycle.
+# - Indian fashion search behaviour differs by platform — Myntra uses
+#   category-nav terms ("tshirts"), Amazon uses natural language
+#   ("men tshirts india"), Flipkart uses similar terms to Myntra.
+# - Ethnic categories are gendered differently: women → kurtis/ethnic dresses,
+#   men → kurta/ethnic wear, kids → ethnic wear.
+# - Query strings must be URL-safe (no special characters).
+
+categories:
+  - id: tshirts
+    label: "T-Shirts"
+
+  - id: shirts
+    label: "Shirts"
+
+  - id: trousers
+    label: "Trousers"
+
+  - id: ethnic_dresses
+    label: "Ethnic Dresses / Kurtas"
+
+gender_segments:
+  - id: women
+    label: "Women"
+
+  - id: men
+    label: "Men"
+
+  - id: kids
+    label: "Kids"
+
+
+# ---------------------------------------------------------------------------
+# Search queries — per platform × category × gender
+# These are the exact strings submitted to the search box / API.
+# ---------------------------------------------------------------------------
+
+search_queries:
+
+  myntra:
+    tshirts:
+      women:
+        - "women tshirts"
+        - "women t-shirts"
+      men:
+        - "men tshirts"
+        - "men t-shirts"
+      kids:
+        - "kids tshirts"
+        - "kids t-shirts"
+
+    shirts:
+      women:
+        - "women shirts"
+        - "women casual shirts"
+      men:
+        - "men shirts"
+        - "men formal shirts"
+      kids:
+        - "kids shirts"
+
+    trousers:
+      women:
+        - "women trousers"
+        - "women pants"
+      men:
+        - "men trousers"
+        - "men chinos"
+      kids:
+        - "kids trousers"
+        - "kids pants"
+
+    ethnic_dresses:
+      women:
+        - "kurtis"
+        - "women ethnic dresses"
+        - "salwar suits"
+      men:
+        - "men kurta"
+        - "men ethnic wear"
+      kids:
+        - "kids ethnic wear"
+        - "kids kurta"
+
+  amazon:
+    tshirts:
+      women:
+        - "women tshirts"
+        - "women t shirts"
+      men:
+        - "men tshirts"
+        - "men t shirts"
+      kids:
+        - "kids tshirts"
+        - "boys tshirts"
+        - "girls tshirts"
+
+    shirts:
+      women:
+        - "women shirts"
+        - "women formal shirts"
+      men:
+        - "men shirts"
+        - "men formal shirts"
+      kids:
+        - "kids shirts"
+        - "boys shirts"
+
+    trousers:
+      women:
+        - "women trousers"
+        - "women pants"
+      men:
+        - "men trousers"
+        - "men formal trousers"
+      kids:
+        - "kids trousers"
+        - "boys trousers"
+
+    ethnic_dresses:
+      women:
+        - "women kurtis"
+        - "women ethnic dresses"
+        - "salwar kameez"
+      men:
+        - "men kurta"
+        - "men ethnic wear"
+      kids:
+        - "kids ethnic wear"
+        - "kids kurta pyjama"
+
+  flipkart:
+    tshirts:
+      women:
+        - "women tshirts"
+        - "women t-shirts"
+      men:
+        - "men tshirts"
+        - "men t-shirts"
+      kids:
+        - "kids tshirts"
+
+    shirts:
+      women:
+        - "women shirts"
+      men:
+        - "men shirts"
+        - "men formal shirts"
+      kids:
+        - "kids shirts"
+
+    trousers:
+      women:
+        - "women trousers"
+        - "women pants"
+      men:
+        - "men trousers"
+        - "men chinos"
+      kids:
+        - "kids trousers"
+
+    ethnic_dresses:
+      women:
+        - "women kurtis"
+        - "women ethnic dresses"
+      men:
+        - "men kurta"
+        - "men ethnic wear"
+      kids:
+        - "kids ethnic wear"

@@ -1,0 +1,82 @@
+# config/ranking.yaml
+# --------------------
+# Standardised search conditions for ranking capture.
+# These parameters MUST remain fixed across all collection waves.
+# Any change constitutes a structural break in the ranking time series.
+#
+# If a change is unavoidable (e.g. platform removes a sort option):
+#   1. Document the break in docs/data_dictionary.md
+#   2. Increment scraper_version in schema_version.yaml
+#   3. Record the change date in the changelog
+#   4. Never backfill old data with the new parameters
+
+# ---------------------------------------------------------------------------
+# Global defaults (applied unless overridden per-platform below)
+# ---------------------------------------------------------------------------
+
+defaults:
+  sort_order: "relevance"         # Most platforms default to relevance/popularity
+  pages_to_capture: 5             # Capture top 5 pages = top ~100–200 products
+  products_per_page: 20           # Expected items per page (used for position calc)
+  include_sponsored: true         # Capture sponsored listings but flag them
+  filters: {}                     # No additional filters applied at global level
+
+
+# ---------------------------------------------------------------------------
+# Per-platform overrides
+# Specify only what differs from defaults.
+# ---------------------------------------------------------------------------
+
+platforms:
+
+  myntra:
+    sort_order: "popularity"      # Myntra's equivalent of relevance ranking
+    pages_to_capture: 5
+    products_per_page: 20
+    filters:
+      # No gender filter applied at search level — gender is encoded in query string.
+      # This avoids filter UI inconsistencies across sessions.
+      discount: null              # No minimum discount filter
+    notes: >
+      Myntra pagination uses offset-based loading. Position is calculated as:
+      (page_number - 1) * products_per_page + position_on_page.
+      Sponsored listings appear inline; identify via 'AD' badge in HTML.
+
+  amazon:
+    sort_order: "relevanceblender"   # Amazon's default relevance sort parameter
+    pages_to_capture: 5
+    products_per_page: 16            # Amazon typically shows 16 results/page
+    filters:
+      prime: null                    # Do not filter by Prime — captures full market
+      min_rating: null               # No minimum rating filter
+    notes: >
+      Amazon search uses s?k={query}&sort=relevanceblender.
+      Sponsored listings (Sponsored label) are captured and flagged.
+      Amazon's search results are personalised; the browser context must be
+      fully cleared (no cookies, no login) before each search run.
+
+  flipkart:
+    sort_order: "relevance"
+    pages_to_capture: 5
+    products_per_page: 24            # Flipkart typically shows 24 results/page
+    filters:
+      discount: null
+    notes: >
+      Flipkart uses page-based pagination: ?page={n}.
+      Sponsored listings appear at top; identify via 'Ad' label.
+      Page 1 position 1 = ranking_position 1.
+
+
+# ---------------------------------------------------------------------------
+# Position calculation formula (applies to all platforms)
+# ---------------------------------------------------------------------------
+# ranking_position = (page_number - 1) * products_per_page + position_on_page
+#
+# Example: page 2, position 3, products_per_page 20 → ranking_position 23
+#
+# This is computed by the connector, not the parser.
+# ---------------------------------------------------------------------------
+
+position_calculation:
+  formula: "(page_number - 1) * products_per_page + position_on_page"
+  note: "Products per page used in formula must match the platform value above"

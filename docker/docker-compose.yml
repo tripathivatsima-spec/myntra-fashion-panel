@@ -1,0 +1,78 @@
+version: "3.9"
+
+# Fashion E-Commerce Panel Pipeline — Docker Compose
+#
+# Services:
+#   db       PostgreSQL 16 — primary data store
+#   pgadmin  pgAdmin 4     — DB admin UI (dev/review only)
+#   app      Pipeline app  — runs discovery and tracking workflows
+#
+# Usage:
+#   docker compose up -d db          # Start DB only (development)
+#   docker compose up -d             # Start all services
+#   docker compose run --rm app python scripts/init_db.py
+#   docker compose run --rm app python scripts/run_discovery.py --platform myntra
+#
+# Environment variables are loaded from .env (see .env.example)
+
+services:
+
+  db:
+    image: postgres:16-alpine
+    container_name: fashion_panel_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fashion_panel}
+      POSTGRES_USER: ${POSTGRES_USER:-panel_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}   # required — no default
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-panel_user} -d ${POSTGRES_DB:-fashion_panel}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: fashion_panel_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@research.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}   # required
+    ports:
+      - "5050:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - admin   # only started with: docker compose --profile admin up
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: fashion_panel_app
+    restart: "no"    # Workflows are triggered on demand, not kept running
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-panel_user}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-fashion_panel}
+      AMAZON_PA_API_ACCESS_KEY: ${AMAZON_PA_API_ACCESS_KEY:-}
+      AMAZON_PA_API_SECRET_KEY: ${AMAZON_PA_API_SECRET_KEY:-}
+      AMAZON_PA_API_PARTNER_TAG: ${AMAZON_PA_API_PARTNER_TAG:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./archive:/app/archive     # HTML archive (persist outside container)
+      - ./logs:/app/logs           # Structured logs (persist outside container)
+      - ./config:/app/config:ro    # Config (read-only inside container)
+    depends_on:
+      db:
+        condition: service_healthy
+    # No default command — run workflows explicitly:
+    # docker compose run --rm app python scripts/run_discovery.py --platform myntra
+
+volumes:
+  postgres_data:
+    driver: local

@@ -1,0 +1,78 @@
+# config/price_tiers.yaml
+# ------------------------
+# Price tier classification parameters.
+#
+# Tiers are assigned using percentile-based thresholds computed from the
+# observed price distribution, stratified by category × platform.
+# Thresholds are recomputed monthly from discounted_price in monthly_snapshots.
+#
+# Default split: Budget (bottom 33%) | Mid-range (middle 33%) | Premium (top 33%)
+#
+# Override logic:
+#   - If a platform × category cell has fewer than `min_products_for_dynamic_thresholds`
+#     products with valid prices, fall back to the global_fallback_thresholds.
+#   - Per-platform and per-category overrides (below) take precedence over defaults
+#     but still use percentile-based calculation unless static_thresholds is set.
+
+# ---------------------------------------------------------------------------
+# Default percentile thresholds (applied globally unless overridden)
+# ---------------------------------------------------------------------------
+
+defaults:
+  budget_percentile: 33        # Products below 33rd percentile → Budget
+  mid_range_percentile: 66     # Products 33rd–66th percentile → Mid-range
+  premium_percentile: 100      # Products above 66th percentile → Premium
+  # Minimum number of products needed to compute dynamic thresholds
+  min_products_for_dynamic_thresholds: 30
+
+# ---------------------------------------------------------------------------
+# Global fallback thresholds (INR, used when sample too small for percentiles)
+# Approximate as of 2026 — update annually if price levels shift significantly
+# ---------------------------------------------------------------------------
+
+global_fallback_thresholds:
+  tshirts:
+    budget_max_inr: 499
+    mid_range_max_inr: 1199
+    # premium: above mid_range_max_inr
+  shirts:
+    budget_max_inr: 699
+    mid_range_max_inr: 1799
+  trousers:
+    budget_max_inr: 899
+    mid_range_max_inr: 2499
+  ethnic_dresses:
+    budget_max_inr: 799
+    mid_range_max_inr: 2199
+
+# ---------------------------------------------------------------------------
+# Per-platform overrides (optional)
+# Set use_percentiles: false and provide static INR thresholds to fix tiers
+# across time for a specific platform. Not recommended — loses market-sensitivity.
+# ---------------------------------------------------------------------------
+
+platform_overrides:
+  myntra:
+    use_percentiles: true      # Use dynamic percentile thresholds (default)
+  amazon:
+    use_percentiles: true
+  flipkart:
+    use_percentiles: true
+
+# ---------------------------------------------------------------------------
+# Price field to use for tier classification
+# ---------------------------------------------------------------------------
+
+classification_field: "discounted_price"
+# Use discounted_price (the price the consumer actually pays).
+# If discounted_price is null, fall back to original_price.
+fallback_field: "original_price"
+
+# ---------------------------------------------------------------------------
+# Tier labels (must match price_tier enum in models/products_master.py)
+# ---------------------------------------------------------------------------
+
+tier_labels:
+  - budget
+  - mid_range
+  - premium

@@ -1,0 +1,6 @@
+metric,platform_value,thirdparty_value,difference,p_value,significant,interpretation
+platform_vs_thirdparty_median_rank,50.0,81.0,31.0,0.1661,False,Rank advantage for platform brands (positive = platform ranks higher)
+platform_share_top20,13.19,86.81,1.04,,,Enrichment ratio >1 = over-represented. Expected 12.7% based on product share.
+platform_share_top50,13.13,86.87,1.03,,,Enrichment ratio >1 = over-represented. Expected 12.7% based on product share.
+platform_share_top100,12.98,87.02,1.02,,,Enrichment ratio >1 = over-represented. Expected 12.7% based on product share.
+discount_advantage_platform_Q1_top,66.375,52.02,-14.35,,,Positive = third-party must discount MORE than platform to reach top quartile
