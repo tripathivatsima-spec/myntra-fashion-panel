@@ -8,3 +8,11 @@ build/
 .pytest_cache/
 data/exports/*.csv
 data/html_archive/
+
+# Sensitive credentials and secrets
+*.key
+*.pem
+credentials*
+*credentials*
+cookies*
+*secret*
