@@ -32,7 +32,10 @@ platforms:
   myntra:
     sort_order: "popularity"      # Myntra's equivalent of relevance ranking
     pages_to_capture: 5
-    products_per_page: 20
+    products_per_page: 50         # Confirmed: Myntra returns 50 products/page (not 20).
+                                  # Waves 1–3 used 20; ranking_position was undercounted
+                                  # for pages 2–5. Corrected from Wave 4 (2026-10) onwards.
+                                  # Historical correction in panel_202606/07_backfilled.csv.
     filters:
       # No gender filter applied at search level — gender is encoded in query string.
       # This avoids filter UI inconsistencies across sessions.
@@ -40,7 +43,9 @@ platforms:
     notes: >
       Myntra pagination uses offset-based loading. Position is calculated as:
       (page_number - 1) * products_per_page + position_on_page.
-      Sponsored listings appear inline; identify via 'AD' badge in HTML.
+      products_per_page confirmed as 50 via position_on_page max observed in data.
+      Waves 1–3 (Jun–Aug 2026) used 20 — see docs/june_july_backfill_audit.md §8.
+      Sponsored listings appear inline; identify via window.__myx productMetaData.plaSlot.
 
   amazon:
     sort_order: "relevanceblender"   # Amazon's default relevance sort parameter
