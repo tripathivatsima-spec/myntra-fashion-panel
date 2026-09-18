@@ -93,6 +93,10 @@ class MonthlySnapshot(Base):
         comment="e.g. {\"gender\": \"men\", \"category\": \"tshirts\"}"
     )
     sponsored_flag: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    pla_slot: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False,
+        comment="True when product occupies a Myntra PLA slot (productMetaData.plaSlot)"
+    )
     bestseller_badge: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     badge_text: Mapped[str | None] = mapped_column(
         String, nullable=True,

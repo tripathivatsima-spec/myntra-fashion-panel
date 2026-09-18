@@ -225,6 +225,7 @@ def _build_ranking_snapshot_row(
         "sort_order":          search_result.get("sort_order"),
         "applied_filters":     applied_filters,
         "sponsored_flag":      search_result.get("sponsored_flag", False),
+        "pla_slot":            search_result.get("pla_slot", False),
         "bestseller_badge":    False,   # Myntra has no bestseller badge
         # Pricing (from search card)
         "original_price":      search_result.get("original_price"),
