@@ -140,8 +140,9 @@ def _build_detail_snapshot_row(
         "fulfilment_method":   snapshot.get("fulfilment_method", "unknown"),
         # Availability
         "stock_status":        snapshot.get("stock_status"),
-        "available_sizes_count":   snapshot.get("available_sizes_count"),
-        "available_colours_count": snapshot.get("available_colours_count"),
+        "available_sizes_count":    snapshot.get("available_sizes_count"),
+        "available_colours_count":  snapshot.get("available_colours_count"),
+        "out_of_stock_sizes_count": snapshot.get("out_of_stock_sizes_count"),
         # Logistics
         "delivery_time":          snapshot.get("delivery_time"),
         "estimated_delivery_date": snapshot.get("estimated_delivery_date"),

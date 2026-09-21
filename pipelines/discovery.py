@@ -226,7 +226,8 @@ def _build_ranking_snapshot_row(
         "applied_filters":     applied_filters,
         "sponsored_flag":      search_result.get("sponsored_flag", False),
         "pla_slot":            search_result.get("pla_slot", False),
-        "bestseller_badge":    False,   # Myntra has no bestseller badge
+        "bestseller_badge":    search_result.get("bestseller_badge", False),
+        "badge_text":          search_result.get("badge_text"),
         # Pricing (from search card)
         "original_price":      search_result.get("original_price"),
         "discounted_price":    search_result.get("discounted_price"),
@@ -235,6 +236,10 @@ def _build_ranking_snapshot_row(
         "average_rating":      search_result.get("average_rating"),
         "rating_count":        search_result.get("rating_count"),
         "seller_partner_id":   search_result.get("seller_partner_id"),
+        # Colour & listing metadata from search card
+        "primary_colour":      search_result.get("primary_colour"),
+        "catalogue_date":      search_result.get("catalogue_date"),
+        "is_new_style":        search_result.get("is_new_style", False),
         # Tracking workflow fills in the rest; leave as None for now
         "fulfilment_method":   "unknown",
     }

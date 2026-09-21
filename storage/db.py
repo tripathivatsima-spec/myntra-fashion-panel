@@ -286,6 +286,8 @@ _TRACKING_SNAPSHOT_FIELDS: frozenset[str] = frozenset({
     "stock_status",
     "available_sizes_count",
     "available_colours_count",
+    "out_of_stock_sizes_count",
+    "bestseller_badge",
     "delivery_time",
     "estimated_delivery_date",
     "return_policy",

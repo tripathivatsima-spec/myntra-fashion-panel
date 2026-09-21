@@ -75,13 +75,11 @@ logger = logging.getLogger(__name__)
 # Do not lower this boundary without first migrating the June/July
 # backfilled values (including ranking corrections) into monthly_snapshots.
 #
-# Follow-up: pla_slot is NOT included in _EXPORT_COLUMNS below.
-# The column exists in the SQL schema (02_database_schema.sql ALTER statement)
-# but has not been applied to the live database and is absent from the ORM
-# model (models/monthly_snapshots.py). Add pla_slot to the export after:
-#   1. ALTER TABLE monthly_snapshots ADD COLUMN IF NOT EXISTS pla_slot BOOLEAN DEFAULT FALSE;
-#   2. Add pla_slot to MonthlySnapshot ORM model.
-#   3. Verify Wave 3+ rows have pla_slot populated (parser v0.3.0+).
+# pla_slot is included in _EXPORT_COLUMNS below (added 2026-09-16).
+# DB migration applied 2026-09-16; ORM updated same day (commit d5068a9).
+# Wave 3 (August) rows have pla_slot=False (parser v0.1.0, column backfilled
+# with DEFAULT FALSE). Wave 4+ (September onward) rows have live values from
+# parser v0.3.0 via productMetaData.plaSlot.
 DB_EXPORT_MIN_DATE = date(2026, 8, 1)
 
 # CSV column order: master fields first, then ranking, then detail
@@ -114,6 +112,7 @@ _EXPORT_COLUMNS = [
     "sort_order",
     "applied_filters",
     "sponsored_flag",
+    "pla_slot",
     "bestseller_badge",
     "badge_text",
     # Pricing
@@ -317,6 +316,7 @@ def query_export_rows(
             "sort_order":              snap.sort_order,
             "applied_filters":         json.dumps(snap.applied_filters) if snap.applied_filters else None,
             "sponsored_flag":          snap.sponsored_flag,
+            "pla_slot":                snap.pla_slot,
             "bestseller_badge":        snap.bestseller_badge,
             "badge_text":              snap.badge_text,
             "original_price":          snap.original_price,
@@ -573,6 +573,14 @@ def main(
                 err=True,
             )
 
+        # Capture log attributes before session closes
+        disc_run_id               = disc_log.run_id
+        disc_completed_at         = disc_log.completed_at
+        disc_products_succeeded   = disc_log.products_succeeded
+        track_run_id              = track_log.run_id
+        track_completed_at        = track_log.completed_at
+        track_products_succeeded  = track_log.products_succeeded
+
     # ---- Write files (skipped in dry-run) -----------------------------------
     export_ts = datetime.now(tz=timezone.utc).isoformat()
 
@@ -593,16 +601,16 @@ def main(
             export_timestamp=export_ts,
             row_count=len(records),
             csv_path=str(csv_path),
-            discovery_run_id=disc_log.run_id,
-            tracking_run_id=track_log.run_id,
+            discovery_run_id=disc_run_id,
+            tracking_run_id=track_run_id,
             discovery_completed_at=(
-                disc_log.completed_at.isoformat() if disc_log.completed_at else None
+                disc_completed_at.isoformat() if disc_completed_at else None
             ),
             tracking_completed_at=(
-                track_log.completed_at.isoformat() if track_log.completed_at else None
+                track_completed_at.isoformat() if track_completed_at else None
             ),
-            discovery_products_succeeded=disc_log.products_succeeded,
-            tracking_products_succeeded=track_log.products_succeeded,
+            discovery_products_succeeded=disc_products_succeeded,
+            tracking_products_succeeded=track_products_succeeded,
         )
         click.echo(
             f"\n{'='*60}\n"
