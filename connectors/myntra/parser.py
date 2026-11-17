@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Parser version — bump whenever any selector or extraction logic changes
 # ---------------------------------------------------------------------------
-PARSER_VERSION = "0.3.0"  # added pla_slot from productMetaData.plaSlot; sponsored_flag kept for isPLA
+PARSER_VERSION = "0.4.0"  # badge_text from styleTagEntry (web API); zero counts stored as 0 not NULL
 
 # ---------------------------------------------------------------------------
 # CSS selectors — all platform-specific markup lives here
@@ -247,20 +247,21 @@ def _parse_pdp_json(pdp: dict[str, Any]) -> dict[str, Any]:
     ratings = pdp.get("ratings") or {}
     avg = ratings.get("averageRating")
     result["average_rating"] = round(float(avg), 2) if avg is not None else None
-    result["rating_count"]   = ratings.get("totalCount")
+    result["rating_count"]   = ratings.get("totalCount")  # 0 = confirmed zero; None = not extracted
     review_info = ratings.get("reviewInfo") or {}
-    result["review_count"]   = int(review_info["reviewsCount"]) if review_info.get("reviewsCount") else None
+    _rc = review_info.get("reviewsCount")
+    result["review_count"] = int(_rc) if _rc is not None else None  # 0 = confirmed zero; None = not extracted
 
     # --- Sizes / availability ---
     sizes_raw = pdp.get("sizes") or []
-    all_sizes     = [s["label"] for s in sizes_raw if s.get("label")]
+    all_sizes      = [s["label"] for s in sizes_raw if s.get("label")]
     in_stock_sizes = [s["label"] for s in sizes_raw if s.get("label") and s.get("available")]
     oos_sizes      = [s["label"] for s in sizes_raw if s.get("label") and not s.get("available")]
 
-    result["available_sizes"]           = in_stock_sizes or None
-    result["available_sizes_count"]     = len(all_sizes) if all_sizes else None
+    result["available_sizes"]           = in_stock_sizes if in_stock_sizes else None
+    result["available_sizes_count"]     = len(all_sizes)   # 0 = extracted, no sizes listed
     result["out_of_stock_variants"]     = [{"size": s} for s in oos_sizes]
-    result["out_of_stock_sizes_count"]  = len(oos_sizes)
+    result["out_of_stock_sizes_count"]  = len(oos_sizes)   # 0 = extracted, none OOS
 
     if all_sizes and len(oos_sizes) == len(all_sizes):
         result["stock_status"] = "out_of_stock"
@@ -270,13 +271,13 @@ def _parse_pdp_json(pdp: dict[str, Any]) -> dict[str, Any]:
     # --- Colours ---
     colours_raw = pdp.get("colours") or []
     colour_labels = [c["label"] for c in colours_raw if c.get("label")]
-    result["available_colours"]         = colour_labels or None
-    result["available_colours_count"]   = len(colour_labels) if colour_labels else None
+    result["available_colours"]         = colour_labels if colour_labels else None
+    result["available_colours_count"]   = len(colour_labels)  # 0 = extracted, single-colour product
 
     # --- Images ---
     media = pdp.get("media") or {}
     images = media.get("images") or media.get("albums") or []
-    result["image_count"] = len(images) if images else None
+    result["image_count"] = len(images)  # 0 = extracted, no images found
 
     # --- Fulfilment & seller ---
     sellers = pdp.get("sellers") or []
@@ -470,7 +471,25 @@ def _parse_myx_product(
     rating_count = int(raw_rc) if raw_rc is not None else None
 
     # --- Badge (Trending / Bestseller / New) ---
-    badge_text = p.get("badgeText") or p.get("badge") or None
+    # Web API surfaces badges inside styleTagEntry.tagGroups.selection.tagInfos[].name.
+    # Mobile API (not used here) uses a flat "badgeText" key — kept as fallback.
+    _style_tag   = p.get("styleTagEntry") or {}
+    _tag_groups  = _style_tag.get("tagGroups") or {}
+    _sel_infos   = (_tag_groups.get("selection") or {}).get("tagInfos") or []
+    _sys_attrs   = p.get("systemAttributes") or []
+    # systemAttributes can be a list of dicts or a list of lists
+    _sys_vals = []
+    for item in _sys_attrs:
+        if isinstance(item, dict) and item.get("value"):
+            _sys_vals.append(item["value"])
+        elif isinstance(item, list):
+            _sys_vals += [x.get("value", "") for x in item if isinstance(x, dict) and x.get("value")]
+    badge_text = (
+        next((t["name"] for t in _sel_infos if t.get("name")), None)
+        or next((v for v in _sys_vals if v and v not in ("True", "False", "")), None)
+        or p.get("badgeText") or p.get("badge")
+        or None
+    )
     bestseller_badge = bool(badge_text and "bestseller" in str(badge_text).lower())
 
     # --- Fulfilment ---
