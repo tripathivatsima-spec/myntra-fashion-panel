@@ -41,7 +41,7 @@ class ScrapingLog(Base):
     Per-run audit record.
 
     run_id is a UUID generated at workflow start and stamped on every row
-    written to monthly_snapshots during that run. This allows retrospective
+    written to weekly_snapshots during that run. This allows retrospective
     identification of all data produced by a specific run.
 
     config_snapshot stores the serialised config state at run time — this is

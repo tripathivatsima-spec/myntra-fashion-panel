@@ -2,15 +2,15 @@
 """
 scripts/run_export.py
 ---------------------
-Export a monthly panel snapshot to CSV.
+Export a weekly panel snapshot to CSV.
 
 Must be run AFTER both run_discovery.py and run_tracking.py have completed
-for the target snapshot month. The script refuses to export if either
+for the target snapshot date. The script refuses to export if either
 workflow is missing or has a non-'completed' status in scraping_logs.
 
-Reads from: monthly_snapshots, products_master, product_variants
-Writes to:  data/exports/panel_{YYYYMM}.csv
-            data/exports/panel_{YYYYMM}_manifest.json
+Reads from: weekly_snapshots, products_master, product_variants
+Writes to:  data/exports/panel_{YYYYMMDD}.csv
+            data/exports/panel_{YYYYMMDD}_manifest.json
 
 The database is opened read-only (no INSERT, UPDATE, or DELETE).
 
@@ -51,7 +51,7 @@ from sqlalchemy.orm import Session
 
 from logging_framework.setup import configure_logging
 from models.scraping_logs import ScrapingLog, WorkflowType, RunStatus
-from models.monthly_snapshots import MonthlySnapshot
+from models.weekly_snapshots import WeeklySnapshot
 from models.products_master import ProductsMaster
 from models.product_variants import ProductVariant
 from storage.db import make_session_factory, get_session
@@ -73,7 +73,7 @@ logger = logging.getLogger(__name__)
 #
 # This script is therefore restricted to snapshot_date >= 2026-08-01.
 # Do not lower this boundary without first migrating the June/July
-# backfilled values (including ranking corrections) into monthly_snapshots.
+# backfilled values (including ranking corrections) into weekly_snapshots.
 #
 # pla_slot is included in _EXPORT_COLUMNS below (added 2026-09-16).
 # DB migration applied 2026-09-16; ORM updated same day (commit d5068a9).
@@ -176,21 +176,17 @@ def check_sequencing(
         SequencingError with a descriptive message if either is missing or
         has a non-'completed' status.
     """
-    # Snapshot month window: first day to last day
-    year, month = snapshot_date.year, snapshot_date.month
-    if month == 12:
-        next_month_start = date(year + 1, 1, 1)
-    else:
-        next_month_start = date(year, month + 1, 1)
+    # Snapshot date window: midnight on snapshot_date to midnight the following day
+    from datetime import timedelta
+    window_start = datetime(snapshot_date.year, snapshot_date.month, snapshot_date.day, tzinfo=timezone.utc)
+    window_end   = window_start + timedelta(days=1)
 
     rows = session.execute(
         select(ScrapingLog)
         .where(
             ScrapingLog.platform == platform,
-            ScrapingLog.scrape_timestamp >= datetime(year, month, 1, tzinfo=timezone.utc),
-            ScrapingLog.scrape_timestamp < datetime(
-                next_month_start.year, next_month_start.month, 1, tzinfo=timezone.utc
-            ),
+            ScrapingLog.scrape_timestamp >= window_start,
+            ScrapingLog.scrape_timestamp < window_end,
         )
         .order_by(ScrapingLog.scrape_timestamp.asc())
     ).scalars().all()
@@ -240,23 +236,23 @@ def query_export_rows(
     snapshot_date: date,
 ) -> list[dict]:
     """
-    Join monthly_snapshots + products_master + product_variants for the given
-    platform and snapshot month. Returns a list of flat dicts, one per product.
+    Join weekly_snapshots + products_master + product_variants for the given
+    platform and snapshot date. Returns a list of flat dicts, one per product.
 
     Read-only: only SELECT statements are executed.
     """
     # Fetch snapshots with master
     snap_rows = session.execute(
-        select(MonthlySnapshot, ProductsMaster)
+        select(WeeklySnapshot, ProductsMaster)
         .join(
             ProductsMaster,
-            MonthlySnapshot.internal_product_id == ProductsMaster.internal_product_id,
+            WeeklySnapshot.internal_product_id == ProductsMaster.internal_product_id,
         )
         .where(
-            MonthlySnapshot.snapshot_date == snapshot_date,
+            WeeklySnapshot.snapshot_date == snapshot_date,
             ProductsMaster.platform == platform,
         )
-        .order_by(MonthlySnapshot.ranking_position.asc().nulls_last())
+        .order_by(WeeklySnapshot.ranking_position.asc().nulls_last())
     ).all()
 
     if not snap_rows:
@@ -382,7 +378,7 @@ def write_manifest(
 ) -> None:
     manifest = {
         "platform":                     platform,
-        "snapshot_month":               snapshot_date.strftime("%Y-%m"),
+        "snapshot_week":                snapshot_date.strftime("%Y-W%W"),
         "snapshot_date":                snapshot_date.isoformat(),
         "export_timestamp":             export_timestamp,
         "row_count":                    row_count,
@@ -458,12 +454,12 @@ def main(
     except ValueError:
         click.echo(f"ERROR: --snapshot-date must be YYYY-MM-DD, got {snapshot_date!r}", err=True)
         sys.exit(3)
-    if sd.day != 1:
+    if sd.weekday() != 4:  # 4 = Friday
         click.echo(
-            f"ERROR: --snapshot-date must be the first day of a month, got {sd}",
+            f"WARNING: --snapshot-date {sd} is not a Friday. "
+            f"Scraping runs every Friday — confirm this date is intentional.",
             err=True,
         )
-        sys.exit(3)
 
     # ---- Historical boundary ------------------------------------------------
     if sd < DB_EXPORT_MIN_DATE:
@@ -502,15 +498,15 @@ def main(
         sys.exit(3)
 
     # ---- Resolve output paths -----------------------------------------------
-    month_str = sd.strftime("%Y%m")
+    date_str = sd.strftime("%Y%m%d")
     if output_dir:
         out_dir = Path(output_dir)
     else:
         out_dir = PROJECT_ROOT / "data" / "exports"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    csv_path      = out_dir / f"panel_{month_str}.csv"
-    manifest_path = out_dir / f"panel_{month_str}_manifest.json"
+    csv_path      = out_dir / f"panel_{date_str}.csv"
+    manifest_path = out_dir / f"panel_{date_str}_manifest.json"
 
     # ---- Refuse if export already exists (unless --overwrite) ---------------
     if not dry_run and csv_path.exists() and not overwrite:
@@ -567,7 +563,7 @@ def main(
 
         if not records:
             click.echo(
-                "WARNING: No rows found in monthly_snapshots for "
+                "WARNING: No rows found in weekly_snapshots for "
                 f"platform={platform!r}, snapshot_date={sd}. "
                 "Verify that the correct snapshot_date was passed.",
                 err=True,

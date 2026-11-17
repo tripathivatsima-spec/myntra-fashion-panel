@@ -12,7 +12,7 @@ What this does (runs once per month):
      (best) ranking_position across all queries in this run
   4. Diff against the current active panel in products_master
   5. Insert newly-discovered products into products_master
-  6. Upsert a monthly_snapshots row (ranking fields) for every observed product
+  6. Upsert a weekly_snapshots row (ranking fields) for every observed product
   7. Update last_seen_date for products already in the panel
   8. Log products in the panel that were NOT seen this cycle (missing signal)
   9. Write a completed scraping_log entry
@@ -117,7 +117,7 @@ def _classify_price_tier(
     Assign a price tier using global fallback thresholds from price_tiers.yaml.
 
     The dynamic (percentile-based) classification requires a populated
-    monthly_snapshots table and is computed separately by the sampling engine.
+    weekly_snapshots table and is computed separately by the sampling engine.
     At discovery time, we use static INR thresholds as an initial assignment.
 
     Returns:
@@ -206,7 +206,7 @@ def _build_ranking_snapshot_row(
     internal_id = make_internal_id(platform, style_id)
 
     # Merge search-level filters with the gender/category context so the
-    # monthly_snapshots row is fully self-describing.
+    # weekly_snapshots row is fully self-describing.
     applied_filters = dict(search_result.get("applied_filters") or {})
     applied_filters.setdefault("gender", gender)
     applied_filters.setdefault("category", category)

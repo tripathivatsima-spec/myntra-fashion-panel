@@ -21,7 +21,7 @@ from sqlalchemy import engine_from_config, pool
 # New models must be imported here to appear in autogenerate.
 from models.base import Base
 import models.products_master        # noqa: F401
-import models.monthly_snapshots      # noqa: F401
+import models.weekly_snapshots        # noqa: F401
 import models.product_variants       # noqa: F401
 import models.delisted_products_log  # noqa: F401
 import models.scraping_logs          # noqa: F401

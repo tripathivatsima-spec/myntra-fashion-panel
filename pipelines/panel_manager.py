@@ -11,7 +11,7 @@ For each stratum in the sampling plan:
   4. Write panel_type and stratum_id back to products_master
 
 Also classifies price tiers for any product where price_tier is NULL,
-using prices from monthly_snapshots (current month).
+using prices from weekly_snapshots (current week).
 
 This is idempotent — running it twice for the same month produces the
 same result.
@@ -236,10 +236,10 @@ def _load_products_with_prices(
 ) -> list[dict[str, Any]]:
     """
     Load all active products for a platform, joined with their latest prices
-    from monthly_snapshots for the given snapshot_date.
+    from weekly_snapshots for the given snapshot_date.
     """
     from models.products_master import ProductsMaster, ProductStatus
-    from models.monthly_snapshots import MonthlySnapshot
+    from models.weekly_snapshots import WeeklySnapshot
 
     snapshot_month = snapshot_date.strftime("%Y-%m")
 
@@ -255,16 +255,16 @@ def _load_products_with_prices(
             ProductsMaster.price_tier.label("price_tier"),
             ProductsMaster.panel_type,
             ProductsMaster.stratum_id,
-            MonthlySnapshot.discounted_price,
-            MonthlySnapshot.original_price,
-            MonthlySnapshot.ranking_position,
-            MonthlySnapshot.average_rating,
-            MonthlySnapshot.rating_count,
+            WeeklySnapshot.discounted_price,
+            WeeklySnapshot.original_price,
+            WeeklySnapshot.ranking_position,
+            WeeklySnapshot.average_rating,
+            WeeklySnapshot.rating_count,
         )
         .outerjoin(
-            MonthlySnapshot,
-            (MonthlySnapshot.internal_product_id == ProductsMaster.internal_product_id)
-            & (MonthlySnapshot.snapshot_month == snapshot_month),
+            WeeklySnapshot,
+            (WeeklySnapshot.internal_product_id == ProductsMaster.internal_product_id)
+            & (WeeklySnapshot.snapshot_date == snapshot_date),
         )
         .filter(
             ProductsMaster.platform == platform,

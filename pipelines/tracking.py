@@ -6,7 +6,7 @@ Myntra tracking workflow — runs after discovery every month.
 What this does:
   1. Load all active + suspended panel products from products_master
   2. For each product, fetch the full product page via MyntraConnector.get_product()
-  3. Merge the product detail into monthly_snapshots (preserving ranking fields
+  3. Merge the product detail into weekly_snapshots (preserving ranking fields
      written by discovery — ON CONFLICT only updates detail columns)
   4. Write variant data to product_variants (sizes, colours, OOS info)
   5. On HTTP 404:   append to delisted_products_log + set product_status='delisted'
@@ -16,7 +16,7 @@ What this does:
 Relationship with discovery:
   - Discovery runs first: populates ranking_position, search_query, etc.
   - Tracking runs second: fills in average_rating, sizes, colours, delivery, etc.
-    on the SAME monthly_snapshots row (via detail-only upsert).
+    on the SAME weekly_snapshots row (via detail-only upsert).
   - For products NOT seen in discovery (missing from search results), tracking
     still fetches the product page. If the page returns 404 → signal delisting.
     If the page loads fine → product exists but ranked beyond the captured pages.
@@ -109,7 +109,7 @@ def _build_detail_snapshot_row(
     parser_version: str,
 ) -> dict[str, Any]:
     """
-    Build the monthly_snapshots upsert dict from a product page snapshot.
+    Build the weekly_snapshots upsert dict from a product page snapshot.
 
     Ranking fields (ranking_position, search_query, etc.) are included with
     None values so the INSERT works if there is no prior discovery row.

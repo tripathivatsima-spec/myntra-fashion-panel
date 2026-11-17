@@ -6,7 +6,7 @@ CLI entry point for the Myntra tracking workflow.
 
 Runs AFTER run_discovery.py for the same snapshot month. Fetches full
 product pages for every active panel product, adding detail fields to the
-same monthly_snapshots rows that discovery populated with ranking data.
+same weekly_snapshots rows that discovery populated with ranking data.
 
 Usage:
     # Full run (all active panel products)
@@ -164,7 +164,7 @@ def main(
     Run the Myntra tracking workflow.
 
     Fetches full product pages for all active panel products and writes detail
-    fields (ratings, sizes, delivery, etc.) to monthly_snapshots.
+    fields (ratings, sizes, delivery, etc.) to weekly_snapshots.
 
     Run AFTER run_discovery.py for the same snapshot month.
     """

@@ -3,7 +3,7 @@ pipelines/change_detector.py
 -----------------------------
 Month-over-month change detection for tracked panel products.
 
-Compares consecutive monthly_snapshots rows to identify meaningful changes
+Compares consecutive weekly_snapshots rows to identify meaningful changes
 in pricing, stock, ranking, and availability. Produces a structured list of
 ChangeEvent objects which feed into the alert_handler and audit log.
 
@@ -434,7 +434,7 @@ def run_change_detection(
     """
     Run full change detection against the DB for a given month pair.
 
-    Loads monthly_snapshots for both months, builds product metadata from
+    Loads weekly_snapshots for both weeks, builds product metadata from
     products_master, calls detect_changes(), and optionally writes a summary
     to the audit log.
 
@@ -494,12 +494,12 @@ def _load_snapshots(
     month: str,
 ) -> dict[str, dict[str, Any]]:
     """
-    Load all monthly_snapshots rows for a platform and month.
+    Load all weekly_snapshots rows for a platform and snapshot date.
     Returns {internal_product_id: row_dict}.
 
     month is YYYY-MM; snapshot_date is the first of that month.
     """
-    from models.monthly_snapshots import MonthlySnapshot
+    from models.weekly_snapshots import WeeklySnapshot
     from models.products_master import ProductsMaster
 
     try:
@@ -509,14 +509,14 @@ def _load_snapshots(
         raise ValueError(f"Invalid month format {month!r} — expected YYYY-MM") from exc
 
     rows = (
-        session.query(MonthlySnapshot)
+        session.query(WeeklySnapshot)
         .join(
             ProductsMaster,
-            MonthlySnapshot.internal_product_id == ProductsMaster.internal_product_id,
+            WeeklySnapshot.internal_product_id == ProductsMaster.internal_product_id,
         )
         .filter(
             ProductsMaster.platform == platform,
-            MonthlySnapshot.snapshot_date == snap_date,
+            WeeklySnapshot.snapshot_date == snap_date,
         )
         .all()
     )

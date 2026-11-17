@@ -49,7 +49,7 @@ class SearchResult(TypedDict):
 class ProductSnapshot(TypedDict):
     """
     All time-varying fields for one product family, as of one scrape.
-    Maps 1:1 to the monthly_snapshots table.
+    Maps 1:1 to the weekly_snapshots table.
     Fields marked NotRequired may not be available on all platforms.
     """
     platform_product_id: str

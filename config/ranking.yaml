@@ -31,7 +31,10 @@ platforms:
 
   myntra:
     sort_order: "popularity"      # Myntra's equivalent of relevance ranking
-    pages_to_capture: 5
+    pages_to_capture: 10          # 10 pages × 50 products = top-500 per query.
+                                  # Changed from 5 → 10 from Wave 5 (2026-11) onwards.
+                                  # Structural break vs Waves 1–4 (5 pages). Document in
+                                  # any cross-wave analysis of ranking_position > 250.
     products_per_page: 50         # Confirmed: Myntra returns 50 products/page (not 20).
                                   # Waves 1–3 used 20; ranking_position was undercounted
                                   # for pages 2–5. Corrected from Wave 4 (2026-10) onwards.
@@ -41,10 +44,12 @@ platforms:
       # This avoids filter UI inconsistencies across sessions.
       discount: null              # No minimum discount filter
     notes: >
-      Myntra pagination uses offset-based loading. Position is calculated as:
+      Myntra pagination uses offset-based loading. Global ranking_position formula:
       (page_number - 1) * products_per_page + position_on_page.
+      Example: page 1 slot 1 = rank 1; page 2 slot 1 = rank 51; page 10 slot 50 = rank 500.
       products_per_page confirmed as 50 via position_on_page max observed in data.
-      Waves 1–3 (Jun–Aug 2026) used 20 — see docs/june_july_backfill_audit.md §8.
+      Waves 1–3 (Jun–Aug 2026) used products_per_page=20 — see docs/june_july_backfill_audit.md §8.
+      Waves 1–4 captured 5 pages; Wave 5+ captures 10 pages (structural break at rank > 250).
       Sponsored listings appear inline; identify via window.__myx productMetaData.plaSlot.
 
   amazon:

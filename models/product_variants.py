@@ -4,7 +4,7 @@ models/product_variants.py
 ORM model for the product_variants table.
 
 Variant-level metadata captured per snapshot.
-Stored separately from monthly_snapshots to keep the time-series table clean
+Stored separately from weekly_snapshots to keep the time-series table clean
 and to allow variant detail to be optional (not all platforms expose full variant data).
 """
 

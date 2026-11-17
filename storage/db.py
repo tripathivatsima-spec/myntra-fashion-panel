@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from models.base import Base, engine_factory
 from models.products_master import ProductsMaster, ProductStatus
-from models.monthly_snapshots import MonthlySnapshot
+from models.weekly_snapshots import WeeklySnapshot
 from models.product_variants import ProductVariant
 from models.delisted_products_log import DelistedProductsLog
 from models.scraping_logs import ScrapingLog, WorkflowType, RunStatus
@@ -191,7 +191,7 @@ def bulk_update_last_seen(
 
 def upsert_ranking_snapshot(session: Session, data: dict[str, Any]) -> None:
     """
-    Insert or update a monthly_snapshots row (ranking fields only).
+    Insert or update a weekly_snapshots row (ranking fields only).
 
     Discovery writes ranking data (position, price from search card, etc.).
     Tracking later adds product detail fields (sizes, colours, rating, etc.)
@@ -204,9 +204,9 @@ def upsert_ranking_snapshot(session: Session, data: dict[str, Any]) -> None:
 
     Args:
         session: Active SQLAlchemy session.
-        data:    Dict of MonthlySnapshot column values.
+        data:    Dict of WeeklySnapshot column values.
     """
-    stmt = pg_insert(MonthlySnapshot).values(**data)
+    stmt = pg_insert(WeeklySnapshot).values(**data)
     update_cols = {
         col: stmt.excluded[col]
         for col in data
@@ -299,7 +299,7 @@ _TRACKING_SNAPSHOT_FIELDS: frozenset[str] = frozenset({
 
 def upsert_detail_snapshot(session: Session, data: dict[str, Any]) -> None:
     """
-    Insert or update a monthly_snapshots row with product-detail fields only.
+    Insert or update a weekly_snapshots row with product-detail fields only.
 
     Called by the tracking workflow after fetching the full product page.
 
@@ -315,7 +315,7 @@ def upsert_detail_snapshot(session: Session, data: dict[str, Any]) -> None:
         data:    Must include 'internal_product_id' and 'snapshot_date' plus
                  any subset of _TRACKING_SNAPSHOT_FIELDS.
     """
-    stmt = pg_insert(MonthlySnapshot).values(**data)
+    stmt = pg_insert(WeeklySnapshot).values(**data)
     update_cols = {
         col: stmt.excluded[col]
         for col in data
