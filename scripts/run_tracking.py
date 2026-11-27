@@ -63,11 +63,14 @@ def _configure_logging(level: str) -> None:
 def _first_of_month(snapshot_override: str | None) -> date:
     if snapshot_override:
         sd = date.fromisoformat(snapshot_override)
-        if sd.day != 1:
-            raise ValueError(f"snapshot_date must be the first of a month, got {sd}")
+        if sd.weekday() != 4:  # 4 = Friday
+            import warnings
+            warnings.warn(f"snapshot_date {sd} is not a Friday — confirm intentional.")
         return sd
     today = date.today()
-    return today.replace(day=1)
+    # Default to the most recent Friday
+    days_since_friday = (today.weekday() - 4) % 7
+    return today - __import__('datetime').timedelta(days=days_since_friday)
 
 
 async def _run_async(

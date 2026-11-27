@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Parser version — bump whenever any selector or extraction logic changes
 # ---------------------------------------------------------------------------
-PARSER_VERSION = "0.4.0"  # badge_text from styleTagEntry (web API); zero counts stored as 0 not NULL
+PARSER_VERSION = "0.4.1"  # delivery_time/return_policy from serviceability.descriptors + returnPeriod
 
 # ---------------------------------------------------------------------------
 # CSS selectors — all platform-specific markup lives here
@@ -304,10 +304,18 @@ def _parse_pdp_json(pdp: dict[str, Any]) -> dict[str, Any]:
     result["buy_box_seller"] = selected_seller.get("sellerName") if selected_seller else None
     result["seller_count"]   = len(sellers) if isinstance(sellers, list) else 1
 
-    # --- Logistics (from serviceability block if present) ---
+    # --- Logistics (from serviceability block) ---
+    # serviceability = {"returnPeriod": 14, "descriptors": ["Easy 14 days returns and exchanges", ...]}
+    # Myntra does not embed a delivery ETA in static page JSON (it is pincode-dynamic).
     serviceability = pdp.get("serviceability") or {}
-    result["delivery_time"]  = serviceability.get("deliveryMessage") or serviceability.get("deliveryInfo")
-    result["return_policy"]  = None  # Not reliably in pdpData JSON
+    descriptors = serviceability.get("descriptors") or []
+    result["delivery_time"] = None  # Not in static page JSON — pincode-dependent, loaded via API
+
+    # return_policy: full descriptor string; fallback to "N days" from returnPeriod int
+    return_desc = next((d for d in descriptors if "return" in d.lower() or "exchang" in d.lower()), None)
+    if not return_desc and serviceability.get("returnPeriod"):
+        return_desc = f"{serviceability['returnPeriod']} days"
+    result["return_policy"] = return_desc
 
     # --- Details ---
     result["country_of_origin"] = pdp.get("countryOfOrigin")

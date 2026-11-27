@@ -241,12 +241,12 @@ def main(
         except ValueError:
             click.echo(f"ERROR: --snapshot-date must be YYYY-MM-DD, got {snapshot_date!r}", err=True)
             sys.exit(3)
-        if sd.day != 1:
+        if sd.weekday() != 4:  # 4 = Friday
             click.echo(
-                f"ERROR: snapshot_date must be the first day of a month, got {sd}",
+                f"WARNING: --snapshot-date {sd} is not a Friday. "
+                f"Scraping runs every Friday — confirm this date is intentional.",
                 err=True,
             )
-            sys.exit(3)
     else:
         sd = _snapshot_date()
 

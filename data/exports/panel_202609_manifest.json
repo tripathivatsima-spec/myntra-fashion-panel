@@ -1,0 +1,14 @@
+{
+  "platform": "myntra",
+  "snapshot_month": "2026-09",
+  "snapshot_date": "2026-09-01",
+  "export_timestamp": "2026-09-20T12:26:08.535353+00:00",
+  "row_count": 5905,
+  "csv_file": "/Users/vatsima/Claude/Projects/Ecommerce scraping/scraping/data/exports/panel_202609.csv",
+  "discovery_run_id": "b0b203d3-d019-4028-9313-cf6a1a3de028",
+  "discovery_completed_at": "2026-09-18T04:13:10.773751+00:00",
+  "discovery_products_succeeded": 1930,
+  "tracking_run_id": "f88cc5a7-f493-45ef-b3a4-ea2373afd6b6",
+  "tracking_completed_at": "2026-09-19T12:03:43.172116+00:00",
+  "tracking_products_succeeded": 5905
+}

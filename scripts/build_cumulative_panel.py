@@ -92,15 +92,14 @@ WAVE_MANIFEST = [
         "filename":      "panel_202609.csv",
         "source":        "db_export",
     },
-    # Wave 5 onward: weekly cadence (every Friday). Add entries here after each scrape.
-    # Filename format: panel_YYYYMMDD.csv  e.g. panel_20261121.csv
-    # Template:
-    # {
-    #     "wave":          5,
-    #     "snapshot_date": "2026-11-21",
-    #     "filename":      "panel_20261121.csv",
-    #     "source":        "db_export",
-    # },
+    # Wave 5 onward: weekly cadence (every Friday).
+    # Filename format: panel_YYYYMMDD.csv
+    {
+        "wave":          5,
+        "snapshot_date": "2026-11-21",
+        "filename":      "panel_20261121.csv",
+        "source":        "db_export",
+    },
 ]
 
 # Columns present in the cumulative output.

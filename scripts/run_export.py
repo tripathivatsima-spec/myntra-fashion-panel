@@ -176,10 +176,12 @@ def check_sequencing(
         SequencingError with a descriptive message if either is missing or
         has a non-'completed' status.
     """
-    # Snapshot date window: midnight on snapshot_date to midnight the following day
+    # Snapshot date window: midnight on snapshot_date to midnight 3 days later.
+    # 3-day window handles cases where a Friday scrape runs into Saturday/Sunday UTC
+    # (e.g. discovery starts Fri 23:00 IST = Sat 17:30 UTC, tracking ends Sun UTC).
     from datetime import timedelta
     window_start = datetime(snapshot_date.year, snapshot_date.month, snapshot_date.day, tzinfo=timezone.utc)
-    window_end   = window_start + timedelta(days=1)
+    window_end   = window_start + timedelta(days=3)
 
     rows = session.execute(
         select(ScrapingLog)
